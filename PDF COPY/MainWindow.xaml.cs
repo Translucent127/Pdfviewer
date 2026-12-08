@@ -180,12 +180,98 @@ namespace PDF_COPY
         }
         #endregion
 
-        #region Multi-Tab PDF System (Edge-Style Responsive Tabs)
+        #region Drag and Drop & Open PDF Handlers
+        private void OpenPdfDialog()
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog
+            {
+                Filter = "PDF Files (*.pdf)|*.pdf",
+                Title = "Select PDF File",
+                Multiselect = true
+            };
+
+            if (openFileDialog.ShowDialog() == true)
+            {
+                foreach (string file in openFileDialog.FileNames)
+                {
+                    OpenPdfInNewTab(file);
+                }
+            }
+        }
+
+        private void BtnChooseFiles_Click(object sender, RoutedEventArgs e)
+        {
+            OpenPdfDialog();
+        }
+
+        private void DragDropArea_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.OriginalSource is not Button)
+            {
+                OpenPdfDialog();
+            }
+        }
+
+        private void DragDropArea_DragOver(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetDataPresent(DataFormats.FileDrop))
+            {
+                e.Effects = DragDropEffects.Copy;
+            }
+            else
+            {
+                e.Effects = DragDropEffects.None;
+            }
+            e.Handled = true;
+        }
+
+        private void DragDropArea_Drop(object sender, DragEventArgs e)
+        {
+            ProcessDroppedFiles(e);
+        }
+
+        private void Window_DragOver(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetDataPresent(DataFormats.FileDrop))
+            {
+                e.Effects = DragDropEffects.Copy;
+            }
+            else
+            {
+                e.Effects = DragDropEffects.None;
+            }
+            e.Handled = true;
+        }
+
+        private void Window_Drop(object sender, DragEventArgs e)
+        {
+            ProcessDroppedFiles(e);
+        }
+
+        private void ProcessDroppedFiles(DragEventArgs e)
+        {
+            if (e.Data.GetDataPresent(DataFormats.FileDrop))
+            {
+                string[]? files = e.Data.GetData(DataFormats.FileDrop) as string[];
+                if (files != null && files.Length > 0)
+                {
+                    foreach (string file in files)
+                    {
+                        if (Path.GetExtension(file).Equals(".pdf", StringComparison.OrdinalIgnoreCase) && File.Exists(file))
+                        {
+                            OpenPdfInNewTab(file);
+                        }
+                    }
+                }
+            }
+        }
+        #endregion
+
+        #region Multi-Tab PDF System
         public void OpenPdfInNewTab(string filePath)
         {
             string fileName = Path.GetFileName(filePath);
 
-            // Jika PDF sudah ada di salah satu tab, aktifkan tab tersebut
             foreach (TabItem existingTab in PdfTabControl.Items)
             {
                 if (existingTab.Tag is Tuple<string, WebView2> tuple && tuple.Item1.Equals(filePath, StringComparison.OrdinalIgnoreCase))
@@ -197,7 +283,6 @@ namespace PDF_COPY
 
             WebView2 webViewer = new WebView2();
 
-            // Format Header Tab Menggunakan Grid Responsive
             Grid headerGrid = new Grid
             {
                 HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -352,25 +437,7 @@ namespace PDF_COPY
         private void BtnTabNotes_Click(object sender, RoutedEventArgs e) => SwitchTab(isSkuTab: false);
         #endregion
 
-        #region Open & Reset PDF Features
-        private void BtnOpenPdf_Click(object sender, RoutedEventArgs e)
-        {
-            OpenFileDialog openFileDialog = new OpenFileDialog
-            {
-                Filter = "PDF Files (*.pdf)|*.pdf",
-                Title = "Select PDF File",
-                Multiselect = true
-            };
-
-            if (openFileDialog.ShowDialog() == true)
-            {
-                foreach (string file in openFileDialog.FileNames)
-                {
-                    OpenPdfInNewTab(file);
-                }
-            }
-        }
-
+        #region Reset PDF Feature
         private void BtnResetPdf_Click(object sender, RoutedEventArgs e)
         {
             while (PdfTabControl.Items.Count > 0)
@@ -508,7 +575,7 @@ namespace PDF_COPY
         private void BtnConfirmClearNo_Click(object sender, RoutedEventArgs e) => ConfirmClearOverlay.Visibility = Visibility.Collapsed;
         #endregion
 
-        #region Log (Notepad) Features with Auto-Copy & F5 Key
+        #region Log Features
         private void TxtScratchpad_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.F5)
@@ -552,7 +619,7 @@ namespace PDF_COPY
         }
         #endregion
 
-        #region Data Persistence (Auto Save & Load)
+        #region Data Persistence
         private void SaveAppData()
         {
             try

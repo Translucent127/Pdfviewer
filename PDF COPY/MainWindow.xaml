@@ -5,7 +5,8 @@
         Title="PDF COPY v1.4.0" Height="750" Width="1240"
         Background="#1E1E1E" WindowStartupLocation="Manual"
         Icon="Assets/app_icon.ico"
-        WindowStyle="None" ResizeMode="CanResize">
+        WindowStyle="None" ResizeMode="CanResize"
+        AllowDrop="True" DragOver="Window_DragOver" Drop="Window_Drop">
 
     <!-- Custom Window Chrome Edge Style -->
     <WindowChrome.WindowChrome>
@@ -133,7 +134,7 @@
             </Setter>
         </Style>
 
-        <!-- Edge Browser TabItem Style (Responsif Dinamis: Max 200px, Min 50px) -->
+        <!-- Edge Browser TabItem Style -->
         <Style TargetType="TabItem" x:Key="EdgeTabItemStyle">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#999999"/>
@@ -191,7 +192,7 @@
                     <Image Source="Assets/app_icon.ico" Width="18" Height="18" VerticalAlignment="Center"/>
                 </StackPanel>
 
-                <!-- Edge-Style Multi-Tab Control (Penyesuaian Dinamis dengan UniformGrid) -->
+                <!-- Edge-Style Multi-Tab Control -->
                 <TabControl Name="PdfTabControl" Grid.Column="1" Background="Transparent" BorderThickness="0"
                             SelectionChanged="PdfTabControl_SelectionChanged"
                             VerticalAlignment="Bottom" WindowChrome.IsHitTestVisibleInChrome="True">
@@ -202,7 +203,7 @@
                     </TabControl.ItemsPanel>
                 </TabControl>
 
-                <!-- Window Action Buttons (Minimize, Maximize, Close) -->
+                <!-- Window Action Buttons -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True" VerticalAlignment="Top">
                     <Button Content="&#xE921;" Width="46" Height="40" Style="{StaticResource WinControlButtonStyle}" Click="BtnWinMinimize_Click"/>
                     <Button Content="&#xE922;" Width="46" Height="40" Style="{StaticResource WinControlButtonStyle}" Click="BtnWinMaximize_Click"/>
@@ -222,11 +223,10 @@
 
                 <!-- Left Nav Buttons -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Name="BtnOpenPdfNav" Content="📂 Open" Style="{StaticResource HeaderButtonStyle}" Click="BtnOpenPdf_Click"/>
-                    <Button Name="BtnResetPdf" Content="Close All" Style="{StaticResource HeaderButtonStyle}" Margin="6,0,8,0" Click="BtnResetPdf_Click"/>
+                    <Button Name="BtnResetPdf" Content="Close All" Style="{StaticResource HeaderButtonStyle}" Margin="0,0,8,0" Click="BtnResetPdf_Click"/>
                 </StackPanel>
 
-                <!-- Middle Address Bar Display (URL / Path Bar) -->
+                <!-- Middle Address Bar Display -->
                 <Border Grid.Column="1" Style="{StaticResource AddressBarStyle}" Margin="4,0">
                     <Grid VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
@@ -243,19 +243,16 @@
 
                 <!-- Right Action Panel: 3-Dot Overflow Menu (...) -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <!-- Tombol Titik Tiga (...) -->
                     <Button Name="BtnMoreMenu" Content="&#xE712;" Style="{StaticResource HeaderButtonStyle}" 
                             Width="32" Height="30" FontFamily="Segoe MDL2 Assets" FontSize="12" Padding="0"
                             ToolTip="Settings and options" Click="BtnMoreMenu_Click"/>
 
-                    <!-- Edge-Style Popup Overflow Menu -->
                     <Popup Name="MoreMenuPopup" StaysOpen="False" Placement="Bottom" PlacementTarget="{Binding ElementName=BtnMoreMenu}" HorizontalOffset="-170" VerticalOffset="4">
                         <Border Background="#252525" BorderBrush="#383838" BorderThickness="1" CornerRadius="8" Padding="6" Width="210">
                             <Border.Effect>
                                 <DropShadowEffect BlurRadius="12" Color="Black" Opacity="0.5" ShadowDepth="4"/>
                             </Border.Effect>
                             <StackPanel>
-                                <!-- Fitur Auto Copy Text -->
                                 <Border Name="MenuItemAutoCopy" Background="Transparent" Padding="8,6" CornerRadius="4" Cursor="Hand" MouseLeftButtonDown="MenuItemAutoCopy_Click">
                                     <Border.Style>
                                         <Style TargetType="Border">
@@ -280,7 +277,6 @@
 
                                 <Separator Background="#383838" Margin="4,4"/>
 
-                                <!-- Item SKU Summary -->
                                 <Border Name="MenuItemSkuSummary" Background="Transparent" Padding="8,6" CornerRadius="4" Cursor="Hand" MouseLeftButtonDown="MenuItemSkuSummary_Click">
                                     <Border.Style>
                                         <Style TargetType="Border">
@@ -301,7 +297,6 @@
                                     </Grid>
                                 </Border>
 
-                                <!-- Item Log -->
                                 <Border Name="MenuItemLog" Background="Transparent" Padding="8,6" CornerRadius="4" Cursor="Hand" MouseLeftButtonDown="MenuItemLog_Click">
                                     <Border.Style>
                                         <Style TargetType="Border">
@@ -324,7 +319,6 @@
 
                                 <Separator Background="#383838" Margin="4,4"/>
 
-                                <!-- Placeholder Fitur Masa Depan -->
                                 <Border Background="Transparent" Padding="8,6" CornerRadius="4" Opacity="0.5">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -353,13 +347,44 @@
             <Grid Grid.Column="0">
                 <ContentControl Name="PdfTabContentPresenter" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
 
-                <!-- Placeholder Panel saat Belum Ada PDF Terbuka -->
-                <Border Name="PlaceholderPanel" Background="#1E1E1E" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Visibility="Visible">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="📄" FontSize="48" HorizontalAlignment="Center" Margin="0,0,0,12" Opacity="0.8"/>
-                        <TextBlock Text="Select a PDF File to Get Started" Foreground="#E0E0E0" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Highlight text to copy it automatically" Foreground="#777777" FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                    </StackPanel>
+                <!-- COMPACT & RESPONSIF DRAG & DROP BOX CONTAINER -->
+                <Border Name="PlaceholderPanel" Background="#1E1E1E" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Visibility="Visible"
+                        AllowDrop="True" DragOver="DragDropArea_DragOver" Drop="DragDropArea_Drop">
+                    <Grid Margin="50,30" MaxWidth="780" MaxHeight="320" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                        <!-- Dashed Border Frame -->
+                        <Rectangle Stroke="#3A3A3A" StrokeDashArray="4 3" StrokeThickness="2" RadiusX="12" RadiusY="12" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+
+                        <!-- Content Interaktif Ringkas -->
+                        <Grid Background="Transparent" Cursor="Hand" MouseLeftButtonDown="DragDropArea_MouseLeftButtonDown">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16">
+                                <TextBlock Text="📄" FontSize="42" HorizontalAlignment="Center" Margin="0,0,0,12" Opacity="0.8"/>
+
+                                <!-- Tombol Pilih Berkas -->
+                                <Button Name="BtnChooseFiles" Content="📁 Choose PDF Files" Height="36" Padding="20,0"
+                                        Background="#0066FF" Foreground="#FFFFFF" BorderThickness="0"
+                                        FontWeight="Bold" FontSize="13" Cursor="Hand" HorizontalAlignment="Center"
+                                        Click="BtnChooseFiles_Click">
+                                    <Button.Resources>
+                                        <Style TargetType="Border">
+                                            <Setter Property="CornerRadius" Value="18"/>
+                                        </Style>
+                                    </Button.Resources>
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="#1A75FF"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+
+                                <!-- Teks Petunjuk Drop -->
+                                <TextBlock Text="... or drop PDF files here" Foreground="#CCCCCC" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
                 </Border>
 
                 <!-- Toast Notification PDF Copy -->
@@ -387,14 +412,13 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Top Bar: Segmented Tab Switcher & Close -->
+                    <!-- Top Bar -->
                     <Grid Grid.Row="0" Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <!-- Tab Buttons -->
                         <Border Grid.Column="0" Background="#1A1A1A" CornerRadius="6" Padding="3">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -417,7 +441,6 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <!-- Input SKU -->
                         <Grid Grid.Row="0" Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -439,7 +462,6 @@
                             </Button>
                         </Grid>
 
-                        <!-- SKU List -->
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                             <ItemsControl Name="LstSkuItems">
                                 <ItemsControl.ItemTemplate>
@@ -468,7 +490,6 @@
 
                                                 <TextBlock Grid.Column="0" Text="{Binding Name}" Foreground="#F1F1F1" FontSize="12" VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap"/>
 
-                                                <!-- StackPanel Sejajar Presisi untuk Tombol Minus, TextBox, dan Plus -->
                                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
                                                     <Button Content="-" Width="24" Height="24" Background="#383838" Foreground="#FFFFFF" 
                                                             BorderThickness="0" FontWeight="Bold" FontSize="12" Cursor="Hand"
@@ -513,9 +534,7 @@
                             </ItemsControl>
                         </ScrollViewer>
 
-                        <!-- SKU Action Buttons -->
                         <StackPanel Grid.Row="2" Margin="0,10,0,0">
-                            <!-- Toast In-Panel SKU -->
                             <Border Name="SkuToastNotification" Background="#252525" BorderBrush="#22C55E" BorderThickness="1.5" CornerRadius="6" HorizontalAlignment="Stretch" Margin="0,0,0,8" Padding="10,6" Visibility="Collapsed">
                                 <Border.Effect>
                                     <DropShadowEffect BlurRadius="10" Color="Black" Opacity="0.5" ShadowDepth="2"/>
