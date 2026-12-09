@@ -204,6 +204,11 @@ namespace PDF_COPY
             OpenPdfDialog();
         }
 
+        private void BtnAddTab_Click(object sender, RoutedEventArgs e)
+        {
+            OpenPdfDialog();
+        }
+
         private void DragDropArea_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (e.OriginalSource is not Button)
